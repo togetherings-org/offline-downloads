@@ -33,7 +33,7 @@ def fill(root):
     for name in ("wikipedia_en_for-schools", "wiktionary_en", "secret_en", "test"):
         put(root, "library/zims/content/%s.zim" % name, name * 300)
     put(root, "library/www/offline-android-apps/downloads/android/index.html", "android")
-    put(root, "library/www/offline-android-apps/downloads/android/apps.json", '{"id": "org.kiwix.kiwixmobile"}')
+    put(root, "library/www/offline-android-apps/downloads/android/apps.json", '{"id": "org.kiwix.kiwixmobile.standalone"}')
     put(root, "library/www/offline-linux-packages/downloads/linux/index.html", "linux")
     put(root, "etc/nginx/conf.d/calibre-web-nginx.conf", '    proxy_set_header X-Script-Name "/library";\n')
     put(root, "etc/usbmount/mount.d/70-usb-library")
@@ -92,7 +92,7 @@ class Box(unittest.TestCase):
         self.assertNotIn("<script>", kiwix.split("<main")[1])
         for name in ("test.zim", "gone_en", "passwd"):
             self.assertNotIn(name, kiwix)
-        self.assertIn("/downloads/android#org.kiwix.kiwixmobile", kiwix)
+        self.assertIn("/downloads/android#org.kiwix.kiwixmobile.standalone", kiwix)
         self.assertIn('data-from="folder"', self.page("files"))
 
     def test_a_second_run_changes_nothing(self):

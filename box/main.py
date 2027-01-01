@@ -229,9 +229,9 @@ def front(android, linux, zims, files, books, usb):
 
 
 def kiwix_page(zims, app):
-    """The page at /downloads/kiwix. app: whether the box has the Kiwix app for Android phones."""
-    get = (('On an Android phone, <a href="/downloads/android#org.kiwix.kiwixmobile">get it from this box</a>. For other devices, it\'s on kiwix.org, which needs the internet.',
-            'Sur un téléphone Android, <a href="/downloads/android#org.kiwix.kiwixmobile">prenez-la sur cette box</a>. Pour les autres appareils, elle est sur kiwix.org, avec Internet.') if app else
+    """The page at /downloads/kiwix. app: the Kiwix app's ID on the Android page, if the box has it."""
+    get = (('On an Android phone, <a href="/downloads/android#%s">get it from this box</a>. For other devices, it\'s on kiwix.org, which needs the internet.' % app,
+            'Sur un téléphone Android, <a href="/downloads/android#%s">prenez-la sur cette box</a>. Pour les autres appareils, elle est sur kiwix.org, avec Internet.' % app) if app else
            ("It's free, for phones and computers, on kiwix.org. That needs the internet.", "Elle est gratuite, pour téléphone et ordinateur, sur kiwix.org, avec Internet."))
     body = [both("Each file is a whole website, with its pictures. With the Kiwix app, you can read it anywhere, with no internet.",
                  "Chaque fichier est un site entier, avec ses images. Avec l'application Kiwix, vous pouvez le lire partout, sans Internet.", "p"),
@@ -267,7 +267,9 @@ def make_pages():
     zims = kiwix(hide) if chosen["KIWIX"] == "yes" else []
     files = shared_files(chosen["SHARED_FILES"])
     android = os.path.isfile(ANDROID + "/index.html")
-    pages = {"kiwix": kiwix_page(zims, '"org.kiwix.kiwixmobile"' in read(ANDROID + "/apps.json")) if zims else None,
+    # F-Droid's Kiwix has "standalone" in its ID.
+    app = re.search(r'"(org\.kiwix\.kiwixmobile(\.standalone)?)"', read(ANDROID + "/apps.json")) if android else None
+    pages = {"kiwix": kiwix_page(zims, app and app.group(1)) if zims else None,
              "files": files_page(*files) if files else None,
              "index": front(android, os.path.isfile(LINUX + "/index.html"), zims, files, calibre_web(),
                             os.path.exists(ROOT + "/etc/usbmount/mount.d/70-usb-library"))}
