@@ -1,0 +1,10 @@
+# Offline downloads (github.com/togetherings-org/offline-downloads): makes the pages again from what's on the box now.
+[Unit]
+Description=Make the Downloads pages again
+After=postgresql.service mariadb.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/offline-downloads page
+Nice=10
+IOSchedulingClass=idle

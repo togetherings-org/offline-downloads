@@ -1,0 +1,52 @@
+# Checks every pull request and every change to main.
+name: Check
+
+on:
+  push:
+    branches: [main]     # pull requests run the checks themselves
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scripts:
+    name: Scripts and settings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: ShellCheck
+        run: git ls-files '*.sh' | xargs shellcheck
+      - name: yamllint
+        run: |
+          pip install --quiet yamllint
+          yamllint --strict .
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install what they need
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends nginx php-cli php-sqlite3 php-curl php-gd php-mbstring php-xml php-zip php-intl
+          pip install --quiet playwright
+          playwright install --with-deps chromium
+      - name: The pages, on a stand-in box
+        run: tests/run.sh
+      - name: The shared files, in the real Nextcloud
+        run: tests/nextcloud.sh
+
+  # The name a "Protect main" ruleset asks for: it passes only when every job above passed.
+  # Add new jobs to "needs".
+  checks-passed:
+    name: Checks passed
+    if: always()
+    needs: [scripts, tests]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every check passed
+        run: |
+          echo '${{ toJSON(needs) }}'
+          test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"
