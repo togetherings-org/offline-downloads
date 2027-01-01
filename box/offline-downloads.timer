@@ -1,0 +1,10 @@
+# Offline downloads (github.com/togetherings-org/offline-downloads)
+[Unit]
+Description=Make the Downloads pages again every hour
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=1h
+
+[Install]
+WantedBy=timers.target
